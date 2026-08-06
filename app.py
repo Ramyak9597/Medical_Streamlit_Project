@@ -1,4 +1,4 @@
-
+ 
 import streamlit as st
 import pandas as pd
 from io import BytesIO
@@ -10,33 +10,28 @@ import sqlite3
 st.title("Medical Data Analysis Project")
 st.write("Hospital Patient Data Cleaning, Visualization and Database Storage")
 
-
-
-# Read Excel File
-
-
-df = pd.read_excel(
-    "Hospital_Dataset_2000Rows_20Columns_Nulls_Duplicates.xlsx"
+# upload Excel File
+uploaded_file = st.file_uploader(
+    "Upload Excel File",
+    type=["xlsx"]
 )
 
+if uploaded_file is None:
+    st.info("Please upload an Excel file.")
+    st.stop()
 
+df = pd.read_excel(uploaded_file)
 
 # Display Original Data
-
-
 st.subheader("Patient Data")
-
 st.dataframe(df)
 
-# -----------------------------
 # Hospital Summary Dashboard
-# -----------------------------
-
 st.subheader("Hospital Summary")
 
 col1, col2, col3 = st.columns(3)
 
-with col1:
+with col1:  
     st.metric(
         "Total Patients",
         df.shape[0]
@@ -54,10 +49,7 @@ with col3:
         df["Department"].nunique()
     )
 
-
-
 # Dataset Information
-
 
 st.subheader("Dataset Information")
 
@@ -69,10 +61,7 @@ with col1:
 with col2:
     st.metric("Total Columns", df.shape[1])
 
-
-
 # Missing Values Analysis
-
 
 st.subheader("Missing Values")
 
@@ -80,10 +69,7 @@ null_values = df.isnull().sum()
 
 st.dataframe(null_values[null_values > 0])
 
-
-
 # Duplicate Records
-
 
 st.subheader("Duplicate Records")
 
@@ -93,14 +79,10 @@ st.write("Number of Duplicate Rows:", duplicates)
 
 
 # Data Cleaning
-
-
 st.subheader("Data Cleaning")
-
 
 # Remove duplicates
 df_cleaned = df.drop_duplicates()
-
 
 # Fill missing values
 for column in df_cleaned.columns:
@@ -128,25 +110,15 @@ st.subheader("Cleaned Data")
 
 st.dataframe(df_cleaned)
 
-
-
-
 # Download Cleaned Excel File
-
-
+#cleaned DataFrame into an Excel file and stores it in the output memory buffer.
 output = BytesIO()
-
-
 df_cleaned.to_excel(
     output,
     index=False,
-    engine="openpyxl"
+    engine="openpyxl"        
 )
-
-
 output.seek(0)
-
-
 st.download_button(
     label="Download Cleaned Excel File",
     data=output,
@@ -154,109 +126,59 @@ st.download_button(
     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 )
 
-
-
-
 # Data Visualization
-
-
 st.subheader("Medical Data Visualization")
-
-
 # Disease Analysis
-
 st.write("Disease-wise Patient Count")
-
-
 disease_count = df_cleaned["Disease"].value_counts()
-
-
 fig, ax = plt.subplots()
-
 ax.bar(
     disease_count.index,
     disease_count.values
 )
-
 plt.xticks(rotation=45)
-
 st.pyplot(fig)
-
-
 
 # Department Analysis
 
 st.write("Department-wise Patient Count")
-
-
 department_count = df_cleaned["Department"].value_counts()
-
-
 fig, ax = plt.subplots()
-
 ax.bar(
     department_count.index,
     department_count.values
 )
-
 plt.xticks(rotation=45)
-
 st.pyplot(fig)
-
-
 
 # Payment Status Analysis
 
 st.write("Payment Status Analysis")
-
-
 payment_count = df_cleaned["Payment_Status"].value_counts()
-
-
 fig, ax = plt.subplots()
-
 ax.bar(
     payment_count.index,
     payment_count.values
 )
-
 plt.xticks(rotation=45)
-
 st.pyplot(fig)
-
-
 
 # Gender Distribution
 
 st.subheader("Gender Distribution")
-
-
 gender_count = df_cleaned["Gender"].value_counts()
-
-
 fig, ax = plt.subplots()
-
-
 ax.pie(
     gender_count.values,
     labels=gender_count.index,
     autopct="%1.1f%%"
 )
-
-
 ax.set_title("Patient Gender Distribution")
-
-
 st.pyplot(fig)
-
-
-
 
 # Store Data in SQLite
 
-
 conn = sqlite3.connect("Medical_Data.db")
-
 
 df_cleaned.to_sql(
     "Patient_Data",
@@ -264,33 +186,18 @@ df_cleaned.to_sql(
     if_exists="replace",
     index=False
 )
-
-
 conn.close()
-
-
 st.success("Cleaned data stored successfully in SQLite Database!")
-
-
-
 
 # Display SQLite Data in Streamlit
 
-
 st.subheader("SQLite Database Data")
-
-
 conn = sqlite3.connect("Medical_Data.db")
-
-
 db_data = pd.read_sql(
     "SELECT * FROM Patient_Data",
     conn
 )
 
-
 conn.close()
-
-
 st.dataframe(db_data)
 
