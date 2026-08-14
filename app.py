@@ -87,16 +87,15 @@ df_cleaned = df.drop_duplicates()
 # Fill missing values
 for column in df_cleaned.columns:
 
-    if df_cleaned[column].dtype == "object":
-
-        df_cleaned[column] = df_cleaned[column].fillna("Unknown")
-
-    else:
+    if pd.api.types.is_numeric_dtype(df_cleaned[column]):
 
         df_cleaned[column] = df_cleaned[column].fillna(
             df_cleaned[column].mean()
         )
 
+    else:
+
+        df_cleaned[column] = df_cleaned[column].fillna("Unknown")
 
 st.success("Data Cleaning Completed Successfully!")
 
